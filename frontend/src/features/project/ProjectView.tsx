@@ -112,7 +112,8 @@ export function ProjectView({ data, readOnly, topBar = true, back, onDeleted, ac
   const nameOf = (pinId: string) => pins.find((p) => p.id === pinId)?.place.name ?? ''
   // an error of an edit is a message that goes away; the dialogs that have their own error line keep it
   const failure =
-    [adding ? null : upsert, deletingId ? null : remove, connecting ? null : link, unlink].find((m) => m?.isError)?.error ?? null
+    [adding ? null : upsert, deletingId ? null : remove, connecting ? null : link, unlink].find((m) => m?.isError)
+      ?.error ?? null
   useEffect(() => {
     if (failure == null) return
     show({ kind: 'error', text: t(errorKey(failure)) })
@@ -206,7 +207,14 @@ export function ProjectView({ data, readOnly, topBar = true, back, onDeleted, ac
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || isTyping(event.target)) return
       if (event.key !== 'Delete' && event.key !== 'Enter') return
-      if (overlay || deletingId || adding || menu || connecting || document.querySelector('[role="dialog"][aria-modal="true"]'))
+      if (
+        overlay ||
+        deletingId ||
+        adding ||
+        menu ||
+        connecting ||
+        document.querySelector('[role="dialog"][aria-modal="true"]')
+      )
         return
       if (!selection) return
       if (event.key === 'Delete') {

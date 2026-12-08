@@ -1,3 +1,4 @@
+import { SIGN_IN_PATH } from '@javanix-portal/widgets'
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { errorKey } from '../../api/problems'
 import { Link } from '../../components/Link'
@@ -52,7 +53,7 @@ export function SharedPage({ token, signedIn, autoClone }: Props) {
   function onClone() {
     if (signedIn) return cloneNow()
     rememberPendingClone(token)
-    window.location.assign('/oauth2/authorization/idp')
+    window.location.assign(SIGN_IN_PATH)
   }
 
   useEffect(() => {

@@ -30,14 +30,16 @@ export function ConnectToDialog({ from, targets, busy = false, error, onChoose, 
   const [picked, setPicked] = useState<Pin | null>(null)
   const needle = query.trim().toLocaleLowerCase()
   const shown = needle
-    ? targets.filter((p) =>
-        `${p.place.name} ${p.place.countryCode ?? ''}`.toLocaleLowerCase().includes(needle),
-      )
+    ? targets.filter((p) => `${p.place.name} ${p.place.countryCode ?? ''}`.toLocaleLowerCase().includes(needle))
     : targets
 
   return (
     <Dialog
-      title={picked ? t('conn.ends', { a: from.place.name, b: picked.place.name }) : t('connect.title', { name: from.place.name })}
+      title={
+        picked
+          ? t('conn.ends', { a: from.place.name, b: picked.place.name })
+          : t('connect.title', { name: from.place.name })
+      }
       onClose={onClose}
     >
       {picked ? (
