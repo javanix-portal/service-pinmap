@@ -1,7 +1,7 @@
+import { SessionEndedNotice, SignInLink } from '@javanix-portal/widgets'
 import { lazy, Suspense } from 'react'
 import { primaryClass } from '../../components/Section'
 import { useT } from '../../i18n'
-import { useSessionEnded } from './sessionEnded'
 
 // a faded picture of the app and the sample trip behind the card; loaded after the first paint (it holds the map code),
 // the plain page is the fallback
@@ -10,7 +10,6 @@ const SamplePreview = lazy(() => import('./SamplePreview'))
 /** Shown to a visitor without a session. A shared link stays reachable by its own address. */
 export function LoginPage({ failed }: { failed: boolean }) {
   const t = useT()
-  const ended = useSessionEnded()
   return (
     <>
       <Suspense fallback={null}>
@@ -22,19 +21,16 @@ export function LoginPage({ failed }: { failed: boolean }) {
             <h1 className="text-2xl font-semibold">{t('login.title')}</h1>
             <p className="text-muted mt-2">{t('login.subtitle')}</p>
           </div>
-          {ended && (
-            <p role="alert" className="border-line bg-bg rounded-xl border p-3">
-              {t('errors.unauthorized')}
-            </p>
-          )}
+          <SessionEndedNotice
+            labels={{ sessionEnded: t('errors.unauthorized') }}
+            className="border-line bg-bg rounded-xl border p-3"
+          />
           {failed && (
             <p role="alert" className="text-danger">
               {t('login.error')}
             </p>
           )}
-          <a href="/oauth2/authorization/idp" className={`${primaryClass} flex items-center justify-center`}>
-            {t('login.button')}
-          </a>
+          <SignInLink className={`${primaryClass} flex items-center justify-center`}>{t('login.button')}</SignInLink>
           <p className="text-muted text-sm">{t('login.sharedHint')}</p>
         </div>
       </main>

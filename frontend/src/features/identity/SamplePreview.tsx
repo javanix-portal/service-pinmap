@@ -28,10 +28,7 @@ export default function SamplePreview() {
               key={project.name}
               className={`flex min-h-11 items-center gap-2 rounded-lg px-2 ${project.current ? 'bg-accent-soft font-semibold' : ''}`}
             >
-              <span
-                className="h-3.5 w-3.5 shrink-0 rounded-full"
-                style={{ backgroundColor: shade(project.color) }}
-              />
+              <span className="h-3.5 w-3.5 shrink-0 rounded-full" style={{ backgroundColor: shade(project.color) }} />
               <span className="min-w-0 flex-1 truncate">{project.name}</span>
               {project.shared && <SharedBadge />}
             </div>

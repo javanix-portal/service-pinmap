@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { act } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { LoginPage } from './LoginPage'
-import { markSessionEnded, resetSessionEnded } from './sessionEnded'
+import { markSessionEnded, resetSessionEnded } from '@javanix-portal/widgets'
 
 afterEach(() => resetSessionEnded())
 

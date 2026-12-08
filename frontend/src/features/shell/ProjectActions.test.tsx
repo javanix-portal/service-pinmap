@@ -47,13 +47,11 @@ describe('the project actions in the header', () => {
     expect(screen.queryByRole('menu')).toBeNull()
     await userEvent.click(button)
     const menu = screen.getByRole('menu')
-    expect(within(menu).getAllByRole('menuitem').map((i) => i.textContent)).toEqual([
-      'Rename',
-      'Colour',
-      'Duplicate',
-      'Share',
-      'Delete project',
-    ])
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((i) => i.textContent),
+    ).toEqual(['Rename', 'Colour', 'Duplicate', 'Share', 'Delete project'])
   })
 
   it('closes on Escape and on a press outside', async () => {

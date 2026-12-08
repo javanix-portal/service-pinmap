@@ -446,7 +446,9 @@ export function MapView({
         // a circle splits when the map is close enough: zoom to that
         void (map.getSource(CLUSTER_SOURCE) as GeoJSONSource)
           .getClusterExpansionZoom(hit.clusterId)
-          .then((zoom) => map.easeTo({ center: hit.at, zoom: Math.min(zoom, MAX_ZOOM), duration: reducedMotion() ? 0 : 500 }))
+          .then((zoom) =>
+            map.easeTo({ center: hit.at, zoom: Math.min(zoom, MAX_ZOOM), duration: reducedMotion() ? 0 : 500 }),
+          )
           .catch(() => undefined)
         return
       }
@@ -562,7 +564,13 @@ export function MapView({
         },
       } as never)
       const hit = map
-        .queryRenderedFeatures([[p.x - 14, p.y - 14], [p.x + 14, p.y + 14]], { layers: [FLAGS] })
+        .queryRenderedFeatures(
+          [
+            [p.x - 14, p.y - 14],
+            [p.x + 14, p.y + 14],
+          ],
+          { layers: [FLAGS] },
+        )
         .map((f) => String(f.properties.id))
         .find((id) => current.state.targets.has(id) && id !== l.fromId)
       const hotId = hit ?? null
@@ -587,7 +595,14 @@ export function MapView({
       if (!touch && (event.button !== 0 || event.ctrlKey)) return
       const hit = hitAt(p)
       if (hit?.kind !== 'pin') return
-      const l: Link = { fromId: hit.id, pointerId: event.pointerId, sx: event.clientX, sy: event.clientY, touch, live: false }
+      const l: Link = {
+        fromId: hit.id,
+        pointerId: event.pointerId,
+        sx: event.clientX,
+        sy: event.clientY,
+        touch,
+        live: false,
+      }
       link = l
       // the pointer is the thread's, not the map's, from here to its release
       if (!touch) map.dragPan.disable()
@@ -668,7 +683,12 @@ export function MapView({
     const dragging = drag.current?.state
     const alone = (pin: MapPin) => dragging != null || pin.id === now.selectedPinId
     source('pins')?.setData(pinCollection(now.pins.filter(alone), now.selectedPinId, dragging) as never)
-    source(CLUSTER_SOURCE)?.setData(pinCollection(now.pins.filter((pin) => !alone(pin)), null) as never)
+    source(CLUSTER_SOURCE)?.setData(
+      pinCollection(
+        now.pins.filter((pin) => !alone(pin)),
+        null,
+      ) as never,
+    )
     if (!dragging) source('rubber')?.setData(EMPTY as never)
     source('threads')?.setData(threadCollection(now.pins, now.connections, now.selectedConnectionId) as never)
     source('icons')?.setData(iconCollection(now.pins, now.connections) as never)
