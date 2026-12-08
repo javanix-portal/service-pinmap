@@ -2,6 +2,15 @@
 
 The version of a release is its git tag (`vX.Y.Z`); the history before `v0.1.0` is in git.
 
+## [0.2.2]
+
+### Fixed
+- The map no longer flickers when the side navigation opens or closes: the resize and the redraw happen synchronously in the same frame (`trackResize` is off, our own observer calls `resize()` and `redraw()`).
+
+### Changed
+- **Settings page unified with the other portal apps** (shared grouped components of `@javanix-portal/widgets`, needs the release after 0.3.4, 0.4.0): the Account block is gone (the header profile menu has Sign out from 768 by 480; phones get a Sign out row at the end), the Back link shows only on phones, and there is a Timezone setting next to Language (the backend already stored and validated it; nothing else in the app uses it yet).
+- Pin-map's accent colour is green (light `#137636`, dark `#4ade80`), so each portal app has its own: RWX orange, Skill Tree blue. The app icon is `frontend/public/icon.svg` (a tile in the new accent, also the browser tab icon) and the portal's `apps.json` points at it on this app's origin; `favicon.svg` is gone.
+
 ## [0.2.1]
 
 ### Added

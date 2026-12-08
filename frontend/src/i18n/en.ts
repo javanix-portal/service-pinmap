@@ -39,19 +39,15 @@ export const en = {
   'settings.title': 'Settings',
   'settings.back': 'Back to projects',
 
-  'account.title': 'Account',
   'account.signOut': 'Sign out',
   'account.signOutFailed': 'Could not sign out. Please try again.',
 
-  'prefs.title': 'Language',
+  'prefs.title': 'Language and timezone',
   'prefs.language': 'Language',
+  'prefs.timezone': 'Timezone',
+  'prefs.useDevice': "Use this device's timezone ({zone})",
 
   'about.title': 'About',
-  'about.app': 'App',
-  'about.server': 'Server',
-  'about.unavailable': 'Unavailable',
-  'about.licence': 'Licence',
-  'about.source': 'Source code',
 
   'map.fit': 'Fit to project',
   'map.nearbyTitle': 'Cities within {radius} km',

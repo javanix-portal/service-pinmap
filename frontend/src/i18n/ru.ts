@@ -42,19 +42,15 @@ export const ru: Record<Key, string> = {
   'settings.title': 'Настройки',
   'settings.back': 'К проектам',
 
-  'account.title': 'Аккаунт',
   'account.signOut': 'Выйти',
   'account.signOutFailed': 'Не удалось выйти. Попробуйте ещё раз.',
 
-  'prefs.title': 'Язык',
+  'prefs.title': 'Язык и часовой пояс',
   'prefs.language': 'Язык',
+  'prefs.timezone': 'Часовой пояс',
+  'prefs.useDevice': 'Использовать пояс этого устройства ({zone})',
 
   'about.title': 'О приложении',
-  'about.app': 'Приложение',
-  'about.server': 'Сервер',
-  'about.unavailable': 'Недоступно',
-  'about.licence': 'Лицензия',
-  'about.source': 'Исходный код',
 
   'map.fit': 'Весь проект',
   'map.nearbyTitle': 'Города в радиусе {radius} км',

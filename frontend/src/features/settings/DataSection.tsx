@@ -38,24 +38,21 @@ export function DataSection() {
     qc.setQueryData(ME_KEY, null)
   }
 
-  // the widgets block has no outer margin; the settings sections are spaced by their wrapper
   return (
-    <div className="mb-6">
-      <AccountDataSection
-        labels={{
-          cancel: t('common.cancel'),
-          dataTitle: t('data.title'),
-          exportData: t('data.export'),
-          exporting: t('data.exporting'),
-          deleteAccount: t('data.delete'),
-          deleteAccountTitle: t('data.deleteTitle'),
-          deleteAccountConfirm: t('data.deleteConfirm'),
-        }}
-        deleteBody={t('data.deleteBody')}
-        errorText={(e) => t(errorKey(e))}
-        onExport={exportData}
-        onDelete={deleteAccount}
-      />
-    </div>
+    <AccountDataSection
+      labels={{
+        cancel: t('common.cancel'),
+        dataTitle: t('data.title'),
+        exportData: t('data.export'),
+        exporting: t('data.exporting'),
+        deleteAccount: t('data.delete'),
+        deleteAccountTitle: t('data.deleteTitle'),
+        deleteAccountConfirm: t('data.deleteConfirm'),
+      }}
+      deleteBody={t('data.deleteBody')}
+      errorText={(e) => t(errorKey(e))}
+      onExport={exportData}
+      onDelete={deleteAccount}
+    />
   )
 }

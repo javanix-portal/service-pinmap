@@ -4,6 +4,8 @@
 # Build: docker build -f deploy/Dockerfile --secret id=npm_token,env=NODE_AUTH_TOKEN .
 # Base images are pinned by digest (the tag is the human-readable part; Dependabot, ecosystem docker, proposes updates).
 # alpine gets `apk upgrade` at build time, so security fixes of the packages still arrive.
+# The jlink and runtime stages are the same in the four Java services (service-idp, -rwx, -skills, -pinmap): change one, change all.
+
 FROM node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS frontend-build
 WORKDIR /app
 COPY api/ api/
@@ -34,8 +36,8 @@ RUN --mount=type=cache,target=/root/.gradle \
 # jlink must run on a musl JDK to match the alpine runtime stage.
 FROM eclipse-temurin:25-jdk-alpine@sha256:22edbb1021420ae6e248519d1af07577742314d67d4c60fcbb2e285b7e47fa78 AS jlink
 COPY --from=backend-build /src/backend/build/libs/pinmap.jar /app.jar
-# module list: what jdeps finds in the app and its libraries, plus the modules that are loaded reflectively
-# (the authServer's list); a gap shows as NoClassDefFoundError at a feature's first use, not at startup
+# module list: what jdeps finds in the app and its libraries, plus the modules that are loaded reflectively;
+# a gap shows as NoClassDefFoundError at a feature's first use, not at startup
 RUN java -Djarmode=tools -jar /app.jar extract --destination /x >/dev/null && \
     MODS=$(jdeps --ignore-missing-deps --multi-release 25 --print-module-deps --class-path '/x/lib/*' /x/app.jar) && \
     echo "jdeps modules: $MODS" && \
@@ -50,7 +52,7 @@ LABEL org.opencontainers.image.source="https://github.com/davydov-vyacheslav/jav
       org.opencontainers.image.version=$APP_VERSION \
       org.opencontainers.image.revision=$GIT_SHA
 # numeric uid: the chart sets runAsNonRoot, which the kubelet can only verify for a number
-RUN addgroup -S pinmap && adduser -S -u 10001 pinmap -G pinmap && apk upgrade --no-cache && apk add --no-cache zlib
+RUN addgroup -S app && adduser -S -u 10001 app -G app && apk upgrade --no-cache && apk add --no-cache zlib
 COPY --from=jlink /jre /opt/jre
 COPY --from=jlink /app.jar /app.jar
 # Flags taken from service-skills (measured there on the arm64 k3d on 2026-12-03). Measured for pin-map on the local k3d on
