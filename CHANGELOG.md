@@ -2,7 +2,7 @@
 
 The version of a release is its git tag (`vX.Y.Z`); the history before `v0.1.0` is in git.
 
-## [0.2.2]
+## [0.2.3]
 
 ### Fixed
 - The map no longer flickers when the side navigation opens or closes: the resize and the redraw happen synchronously in the same frame (`trackResize` is off, our own observer calls `resize()` and `redraw()`).
