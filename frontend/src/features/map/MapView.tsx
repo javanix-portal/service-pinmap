@@ -219,6 +219,8 @@ export function MapView({
       style: buildStyle(window.location.origin, latest.current.locale),
       // the attribution is a control of our own below (always written out, never collapsed behind an icon)
       attributionControl: false,
+      // resizing is ours (below): the built-in observer repaints on the next frame, so the canvas is blank for a frame
+      trackResize: false,
       locale: controlLabels(labels),
       center: [10, 30],
       zoom: 2,
@@ -226,8 +228,14 @@ export function MapView({
       maxZoom: MAX_ZOOM, // the archive ends at zoom 8; MapLibre scales the last level beyond it
     })
     mapRef.current = map
-    // MapLibre follows the window, not its container: the side navigation opening or closing changes only the container
-    const resizer = new ResizeObserver(() => map.resize())
+    // The side navigation opening or closing changes only the container, and its width animates (about 150 ms), so this
+    // runs on every frame of it. The observer fires after layout and before paint: resizing and redrawing synchronously
+    // puts the new size and the new picture into the same frame; a resize alone clears the canvas until the next frame,
+    // which showed as flicker.
+    const resizer = new ResizeObserver(() => {
+      map.resize()
+      map.redraw()
+    })
     resizer.observe(element)
     // the browser harness (frontend/e2e) reads the map; the flag is never set for the image
     if (import.meta.env.VITE_E2E) (window as unknown as { __pinmapMap?: Map }).__pinmapMap = map

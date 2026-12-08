@@ -42,19 +42,15 @@ export const uk: Record<Key, string> = {
   'settings.title': 'Налаштування',
   'settings.back': 'До проєктів',
 
-  'account.title': 'Акаунт',
   'account.signOut': 'Вийти',
   'account.signOutFailed': 'Не вдалося вийти. Спробуйте ще раз.',
 
-  'prefs.title': 'Мова',
+  'prefs.title': 'Мова й часовий пояс',
   'prefs.language': 'Мова',
+  'prefs.timezone': 'Часовий пояс',
+  'prefs.useDevice': 'Використати пояс цього пристрою ({zone})',
 
   'about.title': 'Про застосунок',
-  'about.app': 'Застосунок',
-  'about.server': 'Сервер',
-  'about.unavailable': 'Недоступно',
-  'about.licence': 'Ліцензія',
-  'about.source': 'Вихідний код',
 
   'map.fit': 'Увесь проєкт',
   'map.nearbyTitle': 'Міста в радіусі {radius} км',

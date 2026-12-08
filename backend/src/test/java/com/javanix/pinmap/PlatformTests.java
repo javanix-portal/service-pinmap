@@ -90,7 +90,7 @@ class PlatformTests {
                 java.util.Map.entry("default-src", java.util.Set.of("'self'")),
                 java.util.Map.entry("script-src", java.util.Set.of("'self'")),
                 java.util.Map.entry("style-src", java.util.Set.of("'self'", "'unsafe-inline'")),
-                java.util.Map.entry("img-src", java.util.Set.of("'self'", "data:", "blob:", "https://avatars.githubusercontent.com", "https://auth.example.com")),
+                java.util.Map.entry("img-src", java.util.Set.of("'self'", "data:", "blob:", "https://avatars.githubusercontent.com", "https://auth.example.com", "https://*.example.com")),
                 java.util.Map.entry("font-src", java.util.Set.of("'self'", "data:")),
                 java.util.Map.entry("connect-src", java.util.Set.of("'self'", "https://auth.example.com")),
                 java.util.Map.entry("worker-src", java.util.Set.of("'self'", "blob:")),
@@ -120,7 +120,7 @@ class PlatformTests {
         var csp = api.get("/projects/42").header("Content-Security-Policy");
         var hosts = java.util.regex.Pattern.compile("https?://[^\\s;]+").matcher(csp).results()
                 .map(java.util.regex.MatchResult::group).distinct().toList();
-        assertThat(hosts).containsExactlyInAnyOrder("https://avatars.githubusercontent.com", "https://auth.example.com");
+        assertThat(hosts).containsExactlyInAnyOrder("https://avatars.githubusercontent.com", "https://auth.example.com", "https://*.example.com");
     }
 
     @ParameterizedTest

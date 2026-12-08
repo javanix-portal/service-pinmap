@@ -71,7 +71,7 @@ In the collapsed side navigation every project entry SHALL show its name in a to
 - THEN "Connect to…" is disabled and says why
 
 ### Requirement: Site icon
-The page SHALL have an icon for the browser tab (`/favicon.svg`), served without a session, that follows the light and dark scheme.
+The page SHALL have an icon for the browser tab (`/icon.svg`, the same file the portal app switcher shows), served without a session; it is a dark tile with the glyph in the accent colour, so it looks the same in both schemes.
 
 #### Scenario: Tab
 - WHEN any page of the app is open

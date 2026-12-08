@@ -89,7 +89,7 @@ function SignedIn({
       content = <SharedPage key={route.token} token={route.token} signedIn autoClone={search.get('clone') === '1'} />
       break
     case 'settings':
-      content = <SettingsPage name={name} settings={settings} settingsError={settingsError} />
+      content = <SettingsPage settings={settings} settingsError={settingsError} />
       break
   }
   return (

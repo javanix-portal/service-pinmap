@@ -36,8 +36,8 @@ describe('the data section of Settings', () => {
 
   it('draws Delete account in the danger colour and Export my data in the normal one', () => {
     renderSection()
-    // the widgets package draws the buttons: the danger outline for the irreversible action, the plain button for the export
-    expect(screen.getByRole('button', { name: 'Delete account' }).className).toContain('pw-btn--danger-outline')
+    // the widgets package draws the rows: a bold danger row for the irreversible action, an accent row for the export
+    expect(screen.getByRole('button', { name: 'Delete account' }).className).toContain('pw-saction--danger')
     expect(screen.getByRole('button', { name: 'Export my data' }).className).not.toContain('danger')
   })
 
