@@ -1,7 +1,7 @@
 #!/bin/sh
 # Pin-map-specific chart checks: the values schema must hold the app's contract, and the pieces specific to this
 # chart (tiles nginx, PVC, /tiles Ingress, ops Jobs) must be there and must not use env vars for secrets. Generic checks
-# (lint, kubeconform, forbidden kinds) are the portal's reusable workflow, or ../infrastructure/scripts/ci/chart-static.sh locally.
+# (lint, kubeconform, forbidden kinds) are the portal's reusable workflow, or ../internal-ci/scripts/ci/chart-static.sh locally.
 # Usage: deploy/ci/chart-checks.sh [chart dir] [values file]
 set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)

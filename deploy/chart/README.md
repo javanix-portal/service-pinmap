@@ -90,5 +90,5 @@ adopts the PVC and the tiles script skips the download when the stamp matches. T
 
 ## Checks
 
-`../infrastructure/scripts/ci/chart-static.sh` (lint, render, kubeconform, forbidden kinds, `deploy/ci/chart-checks.sh`; the same checks CI runs through the reusable workflow, with `'StatefulSet|Secret'` as the forbidden kinds, see `CONTRIBUTING.md`) and
+`../internal-ci/scripts/ci/chart-static.sh` (lint, render, kubeconform, forbidden kinds, `deploy/ci/chart-checks.sh`; the same checks CI runs through the reusable workflow, with `'StatefulSet|Secret'` as the forbidden kinds, see `CONTRIBUTING.md`) and
 `deploy/ci/tools-tests.sh` (the scripts of `deploy/tools` against a fake network).

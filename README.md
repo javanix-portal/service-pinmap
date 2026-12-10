@@ -30,7 +30,7 @@ Backend modules (`com.javanix.pinmap`): `identity`, `settings`, `geo`, `project`
 ```
 cd backend && ./gradlew test                # needs Docker (Testcontainers); `check` adds the scale test
 cd frontend && npm ci && npm test -- --run   # npm ci needs a GitHub Packages token, see CONTRIBUTING.md
-../infrastructure/scripts/ci/chart-static.sh deploy/chart deploy/chart/ci/values-ci.yaml deploy/ci/chart-checks.sh 'StatefulSet|Secret'   # chart lint, render, kubeconform, its own checks
+../internal-ci/scripts/ci/chart-static.sh deploy/chart deploy/chart/ci/values-ci.yaml deploy/ci/chart-checks.sh 'StatefulSet|Secret'   # chart lint, render, kubeconform, its own checks
 ```
 
 The app image is built with `docker build -f deploy/Dockerfile --secret id=npm_token,env=NODE_AUTH_TOKEN .` and installed with the chart (`deploy/chart/README.md`: install, the ops Jobs for tiles and GeoNames, rerun, uninstall, rollback). Locally it runs on the portal's k3d cluster, which provides the identity provider and PostgreSQL. There is no Docker Compose setup.

@@ -32,7 +32,7 @@ cd frontend && npm ci
 npm run lint && npm run typecheck && npm test -- --run && npm run build
 
 # chart and ops scripts
-../infrastructure/scripts/ci/chart-static.sh deploy/chart deploy/chart/ci/values-ci.yaml deploy/ci/chart-checks.sh 'StatefulSet|Secret'
+../internal-ci/scripts/ci/chart-static.sh deploy/chart deploy/chart/ci/values-ci.yaml deploy/ci/chart-checks.sh 'StatefulSet|Secret'
                                    # helm lint and template, kubeconform, the chart's own checks (the portal repositories side by side)
 deploy/ci/tools-tests.sh           # the scripts of deploy/tools against a fake network
 ```

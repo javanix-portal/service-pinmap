@@ -39,7 +39,7 @@ One task per implementer run. Order: documents, backend skeleton, modules, front
 - [ ] C3 (open: the first run on GitHub; the workflow itself was fixed and checked with actionlint in `release-polish`) `deploy/ci/*.sh` and the GitHub workflow for image, tools image and chart (as skills). Written; `version-test.sh`, `chart-checks.sh` and `chart-static.sh` pass locally; `image-smoke.sh` and the workflow have never run (no image, no GitHub run). The workflow passes `forbidden-kinds: StatefulSet|Secret` to the portal's reusable workflow, because the chart owns a CronJob and the tiles PVC Image builds verified locally on 2026-12-04 (see C1); the GitHub workflow has never run on GitHub and `image-smoke.sh` was not run, so this stays open.
 - [x] C4 Compose removed (`deploy/compose`, tracked files; untracked local `.env` and `data/` left alone), `deploy/local/values-local.yaml`
 
-## P. Portal prerequisites (infrastructure repository)
+## P. Portal prerequisites (internal-ci repository)
 
 - [x] P1 IdP client `pinmap`, local (rendered with `helm template`); production open, see infrastructure `TODO.md`
 - [x] P2 Namespace `pinmap` with both labels in `local/up.sh` (`bash -n` only, `up.sh` not run); `install.sh` needs no change (app is deployed from its own repo)
