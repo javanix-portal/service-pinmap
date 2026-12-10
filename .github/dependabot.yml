@@ -61,3 +61,7 @@ updates:
   - package-ecosystem: helm
     directory: /deploy/chart
     schedule: {interval: weekly}
+    # the tiles nginx in values.yaml is `tag: 1.28-alpine@sha256:...`: the helm updater fails on a tag with a digest
+    # (unknown_error); it is bumped by hand (see the comment in values.yaml)
+    ignore:
+      - dependency-name: nginxinc/nginx-unprivileged
