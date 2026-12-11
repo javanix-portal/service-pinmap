@@ -72,7 +72,7 @@ The kubelet pulls the tools image from `ghcr.io` and the nginx image from Docker
 
 ## Images
 
-The base images and the tiles nginx are pinned by digest (the tag in front is for people; Renovate proposes the updates).
+The base images and the tiles nginx are pinned by digest (the tag in front is for people; Dependabot proposes the updates).
 `tiles.load.assetsRef` is a commit, not a branch. For the local k3d the values use the plain nginx tag, because an image loaded
 with `k3d image import` has no registry digest.
 
