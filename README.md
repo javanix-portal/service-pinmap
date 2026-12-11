@@ -19,7 +19,7 @@ pinmap/
 ├─ frontend/            React, Vite, TypeScript; frontend/e2e is a browser harness for the signed-in screens
 ├─ deploy/              Dockerfile, chart/ (Helm on portal-lib), tools/ (ops scripts and their image), ci/, local/
 ├─ docs/                openspec/ (specs, changes and their archive), architecture/decisions/ (ADRs), design/, infra-contract.md
-├─ .github/             CI workflow, Dependabot, templates
+├─ .github/             CI workflow, Renovate config, templates
 └─ .claude/             agents and skills
 ```
 

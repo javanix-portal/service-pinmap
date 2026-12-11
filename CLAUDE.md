@@ -24,7 +24,7 @@ Pin-map is an app of the owner's portal (the repositories `infrastructure`, `ser
 - `docs/infra-contract.md`: what the app needs from the portal and offers to it. `docs/configuration.md`, `docs/design/ui.md`, `docs/ROADMAP.md`, `docs/TODO.md` (open items outside changes).
 - `api/openapi.yaml`: the one REST contract, source of the generated code; `api/redocly.yaml` its lint rules. Change the YAML first.
 - The data model is the DDL: `backend/src/main/resources/db/migration/V001__initial_schema.sql`, edited in place until the first deploy. Do not describe columns elsewhere.
-- `deploy/`: `Dockerfile` (the app image), `chart/` (Helm on `portal-lib`, with its README), `tools/` (ops scripts and their image), `ci/` (checks), `local/` (values for the portal's k3d). `.github/`: CI, Dependabot, templates.
+- `deploy/`: `Dockerfile` (the app image), `chart/` (Helm on `portal-lib`, with its README), `tools/` (ops scripts and their image), `ci/` (checks), `local/` (values for the portal's k3d). `.github/`: CI, templates; `renovate.json` extends the shared Renovate config of `internal-ci`.
 - Agents in `.claude/agents/`.
 
 ## Rules that need several files to see
