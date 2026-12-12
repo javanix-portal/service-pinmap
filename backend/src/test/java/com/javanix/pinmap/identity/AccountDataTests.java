@@ -6,6 +6,7 @@ import static com.javanix.pinmap.testkit.Trips.connect;
 import static com.javanix.pinmap.testkit.Trips.pin;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.javanix.pinmap.identity.internal.AccountService;
 import com.javanix.pinmap.identity.internal.persistence.CredentialRepository;
 import com.javanix.pinmap.identity.internal.persistence.UserRepository;
 import com.javanix.pinmap.settings.internal.UserSettingsRepository;
@@ -32,6 +33,7 @@ class AccountDataTests {
     @Autowired UserSettingsRepository settings;
     @Autowired FindByIndexNameSessionRepository<?> sessionsByUser;
     @Autowired JdbcTemplate jdbc;
+    @Autowired AccountService accounts;
 
     @Test
     void deleteRemovesEveryUserRowAndEverySessionOfThatUserOnly() {
@@ -54,6 +56,41 @@ class AccountDataTests {
         assertThat(credentials.findByUserId(f.b().id())).hasSize(1);
         assertThat(settings.findById(f.b().id())).isPresent();
         api.as(f.b()).get("/api/v1/me").expect(200);
+    }
+
+    @Test
+    void erasureByTheIdpSubjectRemovesThatUsersDataAndSessionsOnlyAndIsIdempotent() {
+        var f = users.two();
+        var projectA = createProject(api.as(f.a()), "A trip");
+        addPin(api.as(f.a()), projectA, pin("Berlin", "DE", 52.5, 13.4));
+        var projectB = createProject(api.as(f.b()), "B trip");
+        addPin(api.as(f.b()), projectB, pin("Tokyo", "JP", 35.7, 139.7));
+        assertThat(tablesWithUserId()).contains("ProjectEntity");
+        var otherDevice = users.sessionFor(f.a().id());
+        // the subject the IdP sends is the external id of the oidc credential, which is not the local user id in production;
+        // the test users use the id as the subject
+        var subjectA = credentials.findByUserId(f.a().id()).getFirst().getExternalId();
+
+        accounts.erase(subjectA);
+        accounts.erase(subjectA);
+        accounts.erase("never-signed-in-here");
+
+        assertThat(userRepository.existsById(f.a().id())).isFalse();
+        assertThat(credentials.findByUserId(f.a().id())).isEmpty();
+        assertThat(sessionsByUser.findByPrincipalName(f.a().id().toString())).isEmpty();
+        api.as(f.a()).get("/api/v1/me").expect(401);
+        api.as(otherDevice).get("/api/v1/me").expect(401);
+        for (var table : tablesWithUserId()) {
+            assertThat(entityManager.createQuery("select count(e) from " + table + " e where e.userId = :id", Long.class)
+                    .setParameter("id", f.a().id()).getSingleResult()).as(table).isZero();
+        }
+
+        // user B is untouched
+        assertThat(userRepository.existsById(f.b().id())).isTrue();
+        assertThat(credentials.findByUserId(f.b().id())).hasSize(1);
+        assertThat(settings.findById(f.b().id())).isPresent();
+        api.as(f.b()).get("/api/v1/me").expect(200);
+        api.as(f.b()).get("/api/v1/projects/" + projectB).expect(200);
     }
 
     @Test

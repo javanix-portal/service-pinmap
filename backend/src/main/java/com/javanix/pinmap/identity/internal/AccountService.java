@@ -1,6 +1,7 @@
 package com.javanix.pinmap.identity.internal;
 
 import com.javanix.portal.identity.AccountDisabledException;
+import com.javanix.portal.identity.AccountErasure;
 import com.javanix.portal.identity.ExternalProfile;
 import com.javanix.portal.identity.PortalAccounts;
 import com.javanix.pinmap.identity.UserCreatedEvent;
@@ -20,10 +21,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Everything identity does to an account: login-or-create (the library's sign-in calls it through {@link PortalAccounts}),
- * profile, delete.
+ * profile, delete, and the erasure the identity provider asks for when the user deleted the portal account.
  */
 @Service
-public class AccountService implements PortalAccounts {
+public class AccountService implements PortalAccounts, AccountErasure {
 
     private final UserRepository users;
     private final CredentialRepository credentials;
@@ -87,6 +88,18 @@ public class AccountService implements PortalAccounts {
     public void delete(UUID userId) {
         sessions.findByPrincipalName(userId.toString()).keySet().forEach(sessions::deleteById);
         users.deleteById(userId);
+    }
+
+    /**
+     * Erasure ordered by the IdP (back-channel account-deleted event): the same removal as {@link #delete}, found by the
+     * IdP subject, which is the {@code external_id} of the oidc credential. Idempotent: an unknown subject (never signed
+     * in here, or already erased by a redelivery or by the user's own delete) is a success that changes nothing.
+     */
+    @Override
+    @Transactional
+    public void erase(String subject) {
+        credentials.findByTypeAndExternalId(CredentialEntity.TYPE, subject)
+                .ifPresent(credential -> delete(credential.getUserId()));
     }
 
     private static String firstNonNull(String first, String second, String fallback) {

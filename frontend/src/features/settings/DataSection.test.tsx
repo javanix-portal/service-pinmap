@@ -90,7 +90,13 @@ describe('the data section of Settings', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Your session has ended')
   })
 
-  it('asks first, naming what is lost, and deletes nothing until confirmed', async () => {
+  function stubLocation() {
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, assign })
+    return assign
+  }
+
+  it('asks first, says the deletion covers the whole portal and the export only this app, and leaves nothing until confirmed', async () => {
     const calls: string[] = []
     vi.stubGlobal('fetch', async (request: Request) => {
       calls.push(request.method)
@@ -99,34 +105,103 @@ describe('the data section of Settings', () => {
     renderSection()
     await userEvent.click(screen.getByRole('button', { name: 'Delete account' }))
     const dialog = screen.getByRole('dialog', { name: 'Delete account?' })
-    expect(dialog).toHaveTextContent('your projects and pins')
-    expect(dialog).toHaveTextContent('export it first')
+    expect(dialog).toHaveTextContent('whole Javanix portal (RWX, Skill Tree and Pin-map)')
+    expect(dialog).toHaveTextContent('cannot be undone')
+    expect(dialog).toHaveTextContent('Export my data covers only Pin-map')
+    expect(dialog).toHaveTextContent('export each app you use before deleting')
+    expect(dialog).toHaveTextContent('right after you confirm, then you are taken to the portal page')
     expect(calls).toEqual([])
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(calls).toEqual([])
   })
 
-  it('deletes the account with the CSRF header and signs the user out of the app', async () => {
-    document.cookie = 'XSRF-TOKEN=abc'
-    const seen: { method: string; csrf: string | null }[] = []
-    vi.stubGlobal('fetch', async (request: Request) => {
-      seen.push({ method: request.method, csrf: request.headers.get('X-XSRF-TOKEN') })
-      return new Response(null, { status: 204 })
+  async function confirmDelete() {
+    await userEvent.click(screen.getByRole('button', { name: 'Delete account' }))
+    const confirm = within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete account' })
+    await userEvent.click(confirm)
+    return confirm
+  }
+
+  it('on confirm posts /account/delete with the CSRF header, goes to the redirect and stays busy', async () => {
+    document.cookie = 'XSRF-TOKEN=tok123'
+    const assign = stubLocation()
+    const calls: { method: string; url: string; csrf: string | null; credentials: string | undefined }[] = []
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      calls.push({
+        method: init.method ?? 'GET',
+        url,
+        csrf: new Headers(init.headers).get('X-XSRF-TOKEN'),
+        credentials: init.credentials,
+      })
+      return json({ redirect: 'https://portal.example/goodbye' })
     })
     const client = renderSection()
-    await userEvent.click(screen.getByRole('button', { name: 'Delete account' }))
-    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete account' }))
-    await waitFor(() => expect(client.getQueryData(ME_KEY)).toBeNull())
-    expect(seen).toEqual([{ method: 'DELETE', csrf: 'abc' }])
+    const confirm = await confirmDelete()
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('https://portal.example/goodbye'))
+    // a second tap does nothing; the dialog stays open and busy
+    await userEvent.click(confirm)
+    expect(assign).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(calls).toEqual([{ method: 'POST', url: '/account/delete', csrf: 'tok123', credentials: 'same-origin' }])
+    // the page unloads: no flash of the sign-in screen first
+    expect(client.getQueryData(ME_KEY)).not.toBeNull()
   })
 
-  it('keeps the dialog open with the reason when the deletion fails', async () => {
-    vi.stubGlobal('fetch', async () => json({ code: 'unknown', status: 500 }, 500))
-    const client = renderSection()
-    await userEvent.click(screen.getByRole('button', { name: 'Delete account' }))
-    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete account' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong')
-    expect(client.getQueryData(ME_KEY)).not.toBeNull()
+  it('goes to / when the redirect is null or not a safe address', async () => {
+    for (const body of [{ redirect: null }, { redirect: 'javascript:alert(1)' }, { redirect: '//evil.example' }]) {
+      const assign = stubLocation()
+      vi.stubGlobal('fetch', async () => json(body))
+      const { unmount } = render(
+        <QueryClientProvider client={new QueryClient()}>
+          <DataSection />
+        </QueryClientProvider>,
+      )
+      await confirmDelete()
+      await waitFor(() => expect(assign).toHaveBeenCalledWith('/'))
+      unmount()
+    }
+  })
+
+  it('keeps the dialog open with an error when nothing was deleted, and allows a retry', async () => {
+    const assign = stubLocation()
+    let calls = 0
+    vi.stubGlobal('fetch', async () => {
+      calls++
+      return calls === 1 ? json({ error: 'idp_unreachable' }, 502) : json({ redirect: null })
+    })
+    renderSection()
+    const confirm = await confirmDelete()
+    expect(await screen.findByText('Could not delete the account. Nothing was deleted; try again.')).toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(assign).not.toHaveBeenCalled()
+    expect(confirm).toBeEnabled()
+    await userEvent.click(confirm)
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/'))
+    expect(calls).toBe(2)
+  })
+
+  it('treats a network failure as nothing deleted', async () => {
+    stubLocation()
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('Failed to fetch')
+    })
+    renderSection()
+    await confirmDelete()
+    expect(await screen.findByText(/Nothing was deleted; try again/)).toBeInTheDocument()
+  })
+
+  it('sends one request for a double tap while in flight', async () => {
+    stubLocation()
+    let calls = 0
+    vi.stubGlobal('fetch', async () => {
+      calls++
+      return new Promise<Response>(() => {})
+    })
+    renderSection()
+    const confirm = await confirmDelete()
+    await userEvent.click(confirm)
+    await userEvent.click(confirm)
+    expect(calls).toBe(1)
   })
 })

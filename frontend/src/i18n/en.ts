@@ -163,7 +163,8 @@ export const en = {
   'data.delete': 'Delete account',
   'data.deleteTitle': 'Delete account?',
   'data.deleteBody':
-    'This permanently deletes your account, your projects and pins, and your share links. It cannot be undone. If you want to keep your data, export it first.',
+    'This deletes your account in the whole Javanix portal (RWX, Skill Tree and Pin-map), not just this app, and cannot be undone. Export my data covers only Pin-map, so export each app you use before deleting. Deletion happens right after you confirm, then you are taken to the portal page.',
+  'data.deleteFailed': 'Could not delete the account. Nothing was deleted; try again.',
   'data.deleteConfirm': 'Delete account',
   'data.exporting': 'Preparing…',
 
