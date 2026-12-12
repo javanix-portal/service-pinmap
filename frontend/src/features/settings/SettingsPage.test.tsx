@@ -40,6 +40,24 @@ describe('the settings screen', () => {
     expect(SOURCE_URL).toBe('https://github.com/davydov-vyacheslav/javanix-pinmap')
   })
 
+  it('links to the portal legal pages that apps.json gives, and shows no row for one it lacks', async () => {
+    const json = (body: object) =>
+      new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
+    renderPage(async (request: Request | string) => {
+      // apps.json is read with a plain URL, the API client sends Request objects
+      const url = new URL(typeof request === 'string' ? request : request.url)
+      if (url.pathname === '/api/v1/portal') return json({ appsUrl: 'https://portal.example.invalid/apps.json' })
+      if (url.pathname === '/apps.json')
+        return json({ version: 1, apps: [], portal: { privacyUrl: 'https://portal.example.invalid/privacy' } })
+      return json({ version: '1', commit: 'x' })
+    })
+    expect(await screen.findByRole('link', { name: /Privacy Policy/ })).toHaveAttribute(
+      'href',
+      'https://portal.example.invalid/privacy',
+    )
+    expect(screen.queryByRole('link', { name: /Terms of Use/ })).toBeNull()
+  })
+
   it('draws the destructive action in the danger colour', () => {
     renderPage()
     expect(screen.getByRole('button', { name: 'Delete account' }).className).toContain('pw-saction--danger')

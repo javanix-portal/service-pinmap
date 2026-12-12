@@ -25,8 +25,9 @@ spring:
 # headers from com.javanix.portal:identity. What differs here:
 portal:
   security:
-    # readable without a session: the server version, the city data the map needs, a shared project by its token
-    public-get: /api/v1/info, /api/v1/geo/**, /api/v1/shared/*
+    # readable without a session: the server version, the public apps.json address (the sign-in screen reads the portal links from it),
+    # the city data the map needs, a shared project by its token
+    public-get: /api/v1/info, /api/v1/portal, /api/v1/geo/**, /api/v1/shared/*
     # MapLibre: its worker and the images it makes are blobs
     csp:
       img-src: "blob:"

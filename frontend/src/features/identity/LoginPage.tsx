@@ -1,7 +1,8 @@
-import { SessionEndedNotice, SignInLink } from '@javanix-portal/widgets'
+import { PortalLegalLinks, SessionEndedNotice, SignInLink, labelsByLocale } from '@javanix-portal/widgets'
 import { lazy, Suspense } from 'react'
 import { primaryClass } from '../../components/Section'
-import { useT } from '../../i18n'
+import { useLocale, useT } from '../../i18n'
+import { useAppsUrl } from '../shell/usePortal'
 
 // a faded picture of the app and the sample trip behind the card; loaded after the first paint (it holds the map code),
 // the plain page is the fallback
@@ -10,6 +11,8 @@ const SamplePreview = lazy(() => import('./SamplePreview'))
 /** Shown to a visitor without a session. A shared link stays reachable by its own address. */
 export function LoginPage({ failed }: { failed: boolean }) {
   const t = useT()
+  const locale = useLocale()
+  const appsUrl = useAppsUrl(true)
   return (
     <>
       <Suspense fallback={null}>
@@ -32,6 +35,7 @@ export function LoginPage({ failed }: { failed: boolean }) {
           )}
           <SignInLink className={`${primaryClass} flex items-center justify-center`}>{t('login.button')}</SignInLink>
           <p className="text-muted text-sm">{t('login.sharedHint')}</p>
+          {appsUrl && <PortalLegalLinks appsUrl={appsUrl} labels={labelsByLocale[locale]} />}
         </div>
       </main>
     </>

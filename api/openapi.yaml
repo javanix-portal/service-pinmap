@@ -10,7 +10,7 @@ info:
 
 
     Authentication: OIDC through the portal identity provider (IdP) only. A successful login sets the opaque session cookie `SESSION` (see the
-    cookieAuth scheme). Every endpoint needs it, except `GET /info`, the geo endpoints (`/geo/**`), the anonymous read of a shared project (`GET
+    cookieAuth scheme). Every endpoint needs it, except `GET /info`, `GET /portal`, the geo endpoints (`/geo/**`), the anonymous read of a shared project (`GET
     /shared/{token}`) and the OIDC login redirects (the browser starts at Spring''s `/oauth2/authorization/idp`, which is not part of this contract,
     and returns on `/auth/oidc/callback`); otherwise the response is 401. Anonymous reads never create a session. CSRF: every mutating request
     (POST, PUT, PATCH, DELETE) must carry the header `X-XSRF-TOKEN` with the value of the readable `XSRF-TOKEN` cookie (double-submit); a missing
@@ -85,8 +85,10 @@ paths:
       - portal
       operationId: getPortal
       summary: Get the portal runtime configuration
-      description: The public URL of the portal's `apps.json` for the app switcher, from the deployment setting `portal.apps-url`. `appsUrl`
-        is null when the deployment has no switcher.
+      description: The public URL of the portal's `apps.json` for the app switcher and for the portal-wide links (privacy policy, terms of use)
+        that the sign-in screen and Settings read from it, from the deployment setting `portal.apps-url`. No authentication (it is a public
+        address, and the sign-in screen needs it). `appsUrl` is null when the deployment has no switcher.
+      security: []
       responses:
         '200':
           description: Portal configuration
