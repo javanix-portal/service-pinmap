@@ -4,6 +4,8 @@ The version of a release is its git tag (`vX.Y.Z`), made when the pull request o
 
 ## [Unreleased]
 
+## [0.2.6] (2026-12-12)
+
 - Links to the portal's Privacy Policy and Terms of Use on the sign-in page and in Settings; `GET /api/v1/portal` is public.
 - "Delete account" deletes the account in the whole portal: after the one confirmation the app posts to `/account/delete` (same origin, CSRF header), which the shared identity library forwards to the identity service; on 200 the identity is already deleted and the browser goes to the returned `redirect` (or `/`). Any other answer means nothing was deleted: the dialog stays open with "Could not delete the account. Nothing was deleted; try again." The dialog says that "Export my data" covers only this app. The app no longer calls `DELETE /api/v1/me` first.
 - The app erases an account's data when the identity service reports its deletion (this is now the only way the web flow erases it) (needs the shared libraries with `AccountErasure`).
