@@ -1,30 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { CHIP_SIZE, addHereReducer, chipPlacement, type ScreenPoint } from './addHere'
+import { CHIP_SIZE, chipPlacement, type ScreenPoint } from './addHere'
 
 const at = (x: number, y: number, width = 360, height = 640): ScreenPoint => ({ x, y, width, height })
-
-describe('addHereReducer', () => {
-  it('shows the chip for a tap and nothing else opens', () => {
-    expect(addHereReducer(null, { type: 'tap', lat: 43.3, lon: -2.9, at: at(100, 200) })).toEqual({
-      lat: 43.3,
-      lon: -2.9,
-      at: at(100, 200),
-    })
-  })
-  it('moves the chip to the next tap', () => {
-    const first = addHereReducer(null, { type: 'tap', lat: 1, lon: 2, at: at(10, 20) })
-    expect(addHereReducer(first, { type: 'tap', lat: 3, lon: 4, at: at(30, 40) })).toMatchObject({ lat: 3, lon: 4 })
-  })
-  it('clears the chip when it is dismissed', () => {
-    const shown = addHereReducer(null, { type: 'tap', lat: 1, lon: 2, at: at(10, 20) })
-    expect(addHereReducer(shown, { type: 'dismiss' })).toBeNull()
-  })
-  it('clears the chip when it is chosen', () => {
-    const shown = addHereReducer(null, { type: 'tap', lat: 1, lon: 2, at: at(10, 20) })
-    expect(addHereReducer(shown, { type: 'choose' })).toBeNull()
-  })
-  it('stays empty when dismissed with no chip', () => expect(addHereReducer(null, { type: 'dismiss' })).toBeNull())
-})
 
 describe('chipPlacement', () => {
   it('centres the chip above the tapped point', () => {

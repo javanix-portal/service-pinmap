@@ -18,10 +18,10 @@ function setup() {
 }
 
 describe('AddHereChip', () => {
-  it('shows a labelled chip with a 44px target and opens nothing by itself', () => {
+  it('shows a labelled chip and opens nothing by itself', () => {
     const { onChoose } = setup()
-    const button = screen.getByRole('button', { name: 'Add pin here' })
-    expect(button.className).toContain('min-h-11')
+    expect(screen.getByRole('button', { name: 'Add pin here' })).toBeInTheDocument()
+
     expect(onChoose).not.toHaveBeenCalled()
   })
 

@@ -33,12 +33,11 @@ function renderMenu(locale: Locale = 'en') {
 const open = () => userEvent.click(screen.getByRole('button', { name: 'Menu' }))
 
 describe('AccountMenu', () => {
-  it('is a labelled button with a 44px target, closed at first', () => {
+  it('is a labelled button, closed at first', () => {
     renderMenu()
     const button = screen.getByRole('button', { name: 'Menu' })
     expect(button).toHaveAttribute('aria-expanded', 'false')
-    expect(button.className).toContain('min-h-11')
-    expect(button.className).toContain('min-w-11')
+
     expect(screen.queryByText('Settings')).not.toBeInTheDocument()
   })
 

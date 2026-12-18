@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { forgetLastProject, lastProject, rememberLastProject } from './lastProject'
+import { lastProject, rememberLastProject } from './lastProject'
 
 afterEach(() => {
   localStorage.clear()
@@ -7,14 +7,10 @@ afterEach(() => {
 })
 
 describe('lastProject', () => {
-  it('remembers the last open project and forgets it only when it is that one', () => {
+  it('remembers the last open project', () => {
     expect(lastProject()).toBeNull()
     rememberLastProject('a')
     expect(lastProject()).toBe('a')
-    forgetLastProject('b')
-    expect(lastProject()).toBe('a')
-    forgetLastProject('a')
-    expect(lastProject()).toBeNull()
   })
 
   it('works without storage', () => {
@@ -26,6 +22,5 @@ describe('lastProject', () => {
     })
     expect(() => rememberLastProject('a')).not.toThrow()
     expect(lastProject()).toBeNull()
-    expect(() => forgetLastProject('a')).not.toThrow()
   })
 })

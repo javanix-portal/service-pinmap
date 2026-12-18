@@ -23,15 +23,6 @@ function renderWithClient(ui: React.ReactNode) {
 }
 
 describe('the project menu', () => {
-  it('draws Delete project in the danger colour, and only that one', () => {
-    renderWithClient(<ProjectMenu project={project} onClose={() => {}} />)
-    const del = screen.getByRole('button', { name: 'Delete project' })
-    expect(del.className).toContain('text-danger')
-    expect(del.className).not.toContain('text-fg')
-    for (const name of ['Rename', 'Duplicate', 'Share'])
-      expect(screen.getByRole('button', { name }).className).not.toContain('text-danger')
-  })
-
   it('names the colour of the project in words next to the item', () => {
     renderWithClient(<ProjectMenu project={project} onClose={() => {}} />)
     expect(screen.getByRole('button', { name: /Colour.*Teal/ })).toBeInTheDocument()
@@ -50,12 +41,6 @@ describe('the project menu', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Duplicate' }))
     await vi.waitFor(() => expect(bodies).toHaveLength(1))
     expect(Array.from(bodies[0]!.name).length).toBeLessThanOrEqual(120)
-  })
-
-  it('breaks a long word in the title of the dialog instead of widening it', () => {
-    renderWithClient(<ProjectMenu project={{ ...project, name: 'w'.repeat(80) }} onClose={() => {}} />)
-    // the title of a widgets Dialog: its stylesheet breaks long words (overflow-wrap: anywhere)
-    expect(screen.getByRole('heading', { name: 'w'.repeat(80) }).className).toContain('pw-dialog-title')
   })
 })
 

@@ -36,7 +36,3 @@ const SHADES: Record<ProjectColor, string> = {
 export function shade(color: ProjectColor): string {
   return SHADES[color]
 }
-
-export function isProjectColor(value: unknown): value is ProjectColor {
-  return typeof value === 'string' && (PROJECT_COLORS as readonly string[]).includes(value)
-}

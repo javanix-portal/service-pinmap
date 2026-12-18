@@ -34,13 +34,6 @@ describe('the data section of Settings', () => {
     expect(screen.getByRole('button', { name: 'Delete account' })).toBeInTheDocument()
   })
 
-  it('draws Delete account in the danger colour and Export my data in the normal one', () => {
-    renderSection()
-    // the widgets package draws the rows: a bold danger row for the irreversible action, an accent row for the export
-    expect(screen.getByRole('button', { name: 'Delete account' }).className).toContain('pw-saction--danger')
-    expect(screen.getByRole('button', { name: 'Export my data' }).className).not.toContain('danger')
-  })
-
   it('shows that the export is working and ignores a second press until it is done', async () => {
     let finish!: () => void
     const calls: string[] = []

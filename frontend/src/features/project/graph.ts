@@ -26,11 +26,6 @@ export function neighbours(connections: Connection[], pinId: string): Set<string
   return new Set(connectionsOf(connections, pinId).map((c) => otherEnd(c, pinId)))
 }
 
-/** True when the two pins already have a connection, in either order. */
-export function isConnected(connections: Connection[], a: string, b: string): boolean {
-  return connections.some((c) => (c.pinAId === a && c.pinBId === b) || (c.pinAId === b && c.pinBId === a))
-}
-
 /**
  * The pins a thread dragged from `fromId` may end on: any other pin of the project that is not already connected to
  * it. Nothing else limits it: a pin with connections is a valid target, and so is a pin that closes a loop.

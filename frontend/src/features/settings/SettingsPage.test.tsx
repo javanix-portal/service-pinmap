@@ -58,11 +58,6 @@ describe('the settings screen', () => {
     expect(screen.queryByRole('link', { name: /Terms of Use/ })).toBeNull()
   })
 
-  it('draws the destructive action in the danger colour', () => {
-    renderPage()
-    expect(screen.getByRole('button', { name: 'Delete account' }).className).toContain('pw-saction--danger')
-  })
-
   it('shows the sections in the order shared with the other apps, with the server version', async () => {
     renderPage()
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([

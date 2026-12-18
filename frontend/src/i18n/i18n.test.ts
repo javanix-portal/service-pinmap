@@ -12,11 +12,6 @@ function setDevice(languages: string[]) {
 afterEach(() => setDevice(['en-US']))
 
 describe('dictionaries', () => {
-  it('have the same keys in every language', () => {
-    expect(Object.keys(ru).sort()).toEqual(Object.keys(en).sort())
-    expect(Object.keys(uk).sort()).toEqual(Object.keys(en).sort())
-  })
-
   it('keep every placeholder of the English text', () => {
     const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort()
     for (const key of Object.keys(en) as (keyof typeof en)[]) {

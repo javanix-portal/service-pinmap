@@ -16,11 +16,3 @@ export function lastProject(): string | null {
     return null
   }
 }
-
-export function forgetLastProject(id: string): void {
-  try {
-    if (localStorage.getItem(KEY) === id) localStorage.removeItem(KEY)
-  } catch {
-    // nothing stored
-  }
-}

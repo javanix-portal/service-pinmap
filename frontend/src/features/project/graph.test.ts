@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { connection, TRIP_CONNECTIONS as connections, TRIP_PINS as pins } from '../../test/trip'
-import { canDeletePin, connectionsOf, degree, isConnected, neighbours, otherEnd, validTargets } from './graph'
+import { canDeletePin, connectionsOf, degree, neighbours, otherEnd, validTargets } from './graph'
 
 describe('degree and connectionsOf', () => {
   it('count the connections of a pin, whichever end it is', () => {
@@ -27,15 +27,6 @@ describe('otherEnd and neighbours', () => {
   it('collect the pins a pin is connected to', () => {
     expect([...neighbours(connections, 'budapest')].sort()).toEqual(['barcelona', 'bilbao'])
     expect(neighbours(connections, 'paris').size).toBe(0)
-  })
-})
-
-describe('isConnected', () => {
-  it('is true for a connected pair in either order and false for the rest', () => {
-    expect(isConnected(connections, 'budapest', 'bilbao')).toBe(true)
-    expect(isConnected(connections, 'bilbao', 'budapest')).toBe(true)
-    expect(isConnected(connections, 'budapest', 'gorliz')).toBe(false)
-    expect(isConnected(connections, 'paris', 'budapest')).toBe(false)
   })
 })
 

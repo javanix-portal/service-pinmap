@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isProjectColor, PROJECT_COLORS, shade } from './palette'
+import { PROJECT_COLORS, shade } from './palette'
 
 describe('palette', () => {
   it('has the eight colours of the contract, in the order the server assigns them', () => {
@@ -64,11 +64,5 @@ describe('palette', () => {
         for (const ground of ['#bfe3b4', '#f5edd8', '#e2dfda', '#80deea'])
           expect(distance(shade(color), ground), `${color} on ${ground}`).toBeGreaterThanOrEqual(30)
     })
-  })
-
-  it('knows a colour name from anything else', () => {
-    expect(isProjectColor('teal')).toBe(true)
-    expect(isProjectColor('brown')).toBe(false)
-    expect(isProjectColor(undefined)).toBe(false)
   })
 })

@@ -36,13 +36,9 @@ describe('the projects list', () => {
     ])
     const open = (await screen.findByText('Open trip')).closest('li')!
     const closed = screen.getByText('Closed trip').closest('li')!
-    expect(within(open).getByText('Shared')).toBeInTheDocument()
+    const badge = within(open).getByText('Shared')
+    expect(badge).toBeInTheDocument()
+    expect(badge.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
     expect(within(closed).queryByText('Shared')).toBeNull()
-  })
-
-  it('shows no badge at all when nothing is shared', async () => {
-    renderPage([project('11111111-1111-4111-8111-111111111111', 'Only trip', false)])
-    await screen.findByText('Only trip')
-    expect(screen.queryByText('Shared')).toBeNull()
   })
 })

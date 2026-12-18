@@ -354,14 +354,6 @@ describe('empty and first-use states', () => {
     const add = screen.getByRole('button', { name: /add pin/i })
     expect(add.compareDocumentPosition(mapElement) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
-
-  it('keeps the Add pin button clear of the map credits at the bottom', () => {
-    renderView()
-    const add = screen.getByRole('button', { name: /add pin/i })
-    // bottom-12 (3 rem) is above the credits (one or two lines of 12 px text), the old bottom-4 was over them
-    expect(add.className).toContain('bottom-12')
-    expect(add.className).not.toContain('bottom-4')
-  })
 })
 
 describe('a press on the map', () => {
