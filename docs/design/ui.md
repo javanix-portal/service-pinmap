@@ -34,22 +34,10 @@ The thread. Every project has one colour from a fixed palette of eight (red, ora
 | Map credits | the text "© OpenStreetMap contributors · Protomaps · GeoNames" at the bottom left, always written out (never collapsed to an icon), wrapping on a narrow screen; nothing of the app covers it. Each link has a 44px tall target |
 | Thread being dragged | a dashed line in the project colour from the pin to the pointer; pins that accept it get a ring, the pin under the pointer a thick ring, the others are dimmed |
 
-## App frame (portal shell)
+## App frame
 
-The signed-in screens sit in the widgets `AppShell`.
-
-| Viewport | Frame |
-|---|---|
-| >= 768px wide and >= 480px high | Header with logo "Pin-map", the app switcher (apps listed in the portal `apps.json`, Pin-map as the current app), and the profile menu (name, avatar, Sign out). Collapsible sidebar (see below); its state is remembered. Content height is the viewport minus the 56px header |
-| smaller (phones, landscape phones) | No header and no sidebar: the screen content owns the whole screen, so the map keeps all the space. Screens carry their own way back and a menu button (Menu: Settings, language, Sign out) |
-
-The sidebar lists, top to bottom: "Projects" (the projects page), one entry per project of the user with a dot in its colour (the dot is also the entry's icon in the collapsed rail; the open project is highlighted), "New project" (opens the name dialog) and "Settings".
-
-- Shell labels follow the language (en, ru, uk).
-- If `apps.json` is not configured or fails to load, the app switcher shows only Pin-map. No error is shown.
-- Signed-out screens (sign in, anonymous map, shared view) have no shell.
-
-Language: the stored user language (en, ru, uk) is applied once the settings have loaded; before that, when signed out, and when settings fail, the device language is used. The user changes it in Settings, or in the menu button on phones.
+Use [ui-widgets](https://github.com/javanix-portal/ui-widgets/blob/main/README.md) for shared shell/components and accessibility behaviour.
+App routes below, map geometry and local control placement remain Pinmap-specific.
 
 ## Routes
 

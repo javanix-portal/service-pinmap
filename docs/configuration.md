@@ -1,6 +1,6 @@
 # Configuration
 
-Non-secret settings are chart values rendered into a ConfigMap as Spring configuration; secrets are mounted files named after the Spring property and imported with `configtree:`. Local runs use the portal's k3d and `bootRun`. See `docs/infra-contract.md`. The keys `portal.*` belong to the shared libraries `com.javanix.portal:identity` and `com.javanix.portal:web` (see `infrastructure/shared/README.md` there); the keys `pinmap.*` are the app's own.
+Non-secret settings are chart values rendered into a ConfigMap as Spring configuration; secrets are mounted files named after the Spring property and imported with `configtree:`. Local runs use the portal's k3d and `bootRun`. See `docs/infra-contract.md`. The keys `portal.*` belong to the shared libraries `com.javanix.portal:identity` and `com.javanix.portal:web` (see [shared-java-libs integration](https://github.com/javanix-portal/shared-java-libs/blob/main/docs/wiring-an-app.md)); the keys `pinmap.*` are the app's own.
 
 | Property | Where | Description |
 |---|---|---|

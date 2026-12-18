@@ -16,3 +16,9 @@ One file per decision. The status is at the top of each file.
 | [ADR-0010](0010-one-modular-monolith.md) | One modular monolith |
 | [ADR-0011](0011-oidc-through-the-portal-idp.md) | Identity through the portal's OIDC provider |
 | [ADR-0012](0012-deployment-on-the-portal.md) | Deployment on the portal |
+
+Shared portal decisions and current build policy live in
+[infrastructure architecture](https://github.com/javanix-portal/infrastructure/blob/main/docs/architecture/README.md)
+and [build standards](https://github.com/javanix-portal/infrastructure/blob/main/docs/standards/build.md).
+Earlier ADRs retain their original rationale. Applications keep independent builds and local version catalogs;
+shared documentation defines the common baseline and dependency-update policy.

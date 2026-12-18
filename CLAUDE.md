@@ -1,48 +1,30 @@
-# CLAUDE.md
+# Contributor instructions
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Read [portal development standards](https://github.com/javanix-portal/infrastructure/blob/main/docs/standards/development.md)
+and [local review rules](docs/REVIEW_LESSONS.md). Shared rules are maintained centrally.
 
-## Status
+## Workflow and sources
 
-Pin-map is an app of the owner's portal (the repositories `infrastructure`, `service-rwx`, `service-skills` and `ui-widgets`, kept side by side). It follows the sibling apps: OIDC client of the portal IdP, one modular monolith, JPA, Helm chart on `portal-lib`, widgets shell. The first version is complete and archived: the changes `portal-integration` (portal stack), `map-ux` (the map as the interface), `pin-graph` (graph of pins and connections) and `release-polish` (fixes after the reviews) are folded into `docs/openspec/specs/` and kept as history in `docs/openspec/changes/archive/`. What is left before and after the first deploy is in `docs/TODO.md`. Offline-first and the PWA are the next phase (`docs/ROADMAP.md`). Order of work for each change: spec, then code.
+- English in code/docs/specs; no emoji in docs or commits. Change the OpenAPI contract/spec before behavioural code.
+- Current requirements: docs/openspec/specs. Proposals/deltas/tasks: docs/openspec/changes. Completed changes remain in changes/archive as history.
+- [README](README.md) is the command/documentation entry point; [OpenSpec context](docs/openspec/project.md) maps capabilities.
+- Application code is under backend/src/main/java/com/javanix/pinmap; frontend/src/api/schema.d.ts is generated and must not be edited.
+- Resolve ambiguities in a requirement explicitly. Review rules needing an exception must be discussed and recorded.
 
-## Commands
+## Local constraints
 
-- Backend (`backend/`, Gradle wrapper, JDK 25): `./gradlew test`; `./gradlew check` also runs `scaleTest` (the city index export on 170 thousand generated rows in a 128 MB heap); one class `./gradlew test --tests '*ModulesTests'`. `compileJava` generates the server interfaces from `api/openapi.yaml`. Tests with Testcontainers need Docker; `ModulesTests`, `ArchitectureTests` and pure unit tests do not.
-- Frontend (`frontend/`, Node 24 in a container; the host Node is old): `npm ci` needs `NODE_AUTH_TOKEN` (read:packages) for `@javanix-portal/widgets` (see `CONTRIBUTING.md`); `npm run dev`, `npm run lint`, `npm run typecheck`, `npm test -- --run`, `npm run build`, `npm run api:lint`. `src/api/schema.d.ts` is generated from `api/openapi.yaml` and git-ignored. Browser harness for the signed-in screens (in-memory API mock, real tiles): `frontend/e2e/README.md`.
-- Contract lint: `npx --yes @redocly/cli@2.78.0 lint api/openapi.yaml --config api/redocly.yaml`.
-- Chart and ops scripts: `../internal-ci/scripts/ci/chart-static.sh deploy/chart deploy/chart/ci/values-ci.yaml deploy/ci/chart-checks.sh 'StatefulSet|Secret'` (helm lint and template, kubeconform, forbidden kinds, `chart-checks.sh`), `deploy/ci/tools-tests.sh` (scripts against a fake network). CI is the portal's reusable workflow: `.github/workflows/ci.yml` is a caller of `infrastructure/.github/workflows/app-ci.yml` (guide: `infrastructure/docs/runbooks/app-ci.md`); the version script and the image smoke test live in `infrastructure/scripts/ci`.
-- Run: the portal's k3d (`infrastructure/scripts/local/up.sh`, identity provider and PostgreSQL), the image from `deploy/Dockerfile` (jlink on alpine, flags measured) pushed to the local registry, the chart `deploy/chart` with `deploy/local/values-local.yaml`; install, rerun of the Jobs and uninstall in `deploy/chart/README.md`. No Docker Compose, no mock login.
-- Database reset (local only, when `V001` changed): scale the app to 0, `DROP DATABASE pinmap WITH (FORCE)` and `CREATE DATABASE pinmap OWNER pinmap` in the CNPG pod, scale up, rerun the GeoNames Job.
+- geo.internal.nearby is the only home for handwritten geo formulas. C-locale non-ASCII case folding uses ICU und-x-icu.
+- Pins/connections/share links are isolated through their owned project; preserve its locking and ownership checks. Graph and idempotent-write semantics: ADR-0005/0008 and the pins spec.
+- Tiles/glyphs/sprites/GeoNames are loaded by app chart Jobs and served by nginx, never by Java or third-party map services at runtime.
+- Read docs/REVIEW_LESSONS.md for MapLibre sizing/worker rules and the bounded-memory test exception.
+- When the user explicitly marks code ready to commit, perform the repository's cleanup/review before committing; do not infer commit authorization from a code change request.
 
-## Where things are
+## Verification
 
-- `README.md`: overview. `CONTRIBUTING.md`, `SECURITY.md`.
-- `docs/openspec/`: `project.md`, `specs/<capability>/spec.md` (current behaviour: `identity`, `geo`, `pins`, `web`, `platform`), `changes/<id>/` (open changes: proposal, design, tasks, spec deltas), `changes/archive/` (history). No OpenSpec CLI; workflow in `.claude/skills/spec-workflow`.
-- `docs/REVIEW_LESSONS.md`: the owner's review remarks as rules; read before writing code. Machine-checked ones are in `backend/src/test/java/com/javanix/pinmap/ArchitectureTests.java`.
-- `docs/architecture/decisions/`: ADRs (0010, 0011 and 0012 are current; 0001, 0004 and 0007 are superseded; the others are amended). No C4 or other architecture diagrams here: Pin-map is drawn in the portal's `infrastructure/docs/architecture/portal-c4.drawio` (L1 and L2; export the PNGs with the draw.io desktop CLI after editing). Update them there when containers change.
-- `docs/infra-contract.md`: what the app needs from the portal and offers to it. `docs/configuration.md`, `docs/design/ui.md`, `docs/ROADMAP.md`, `docs/TODO.md` (open items outside changes).
-- `api/openapi.yaml`: the one REST contract, source of the generated code; `api/redocly.yaml` its lint rules. Change the YAML first.
-- The data model is the DDL: `backend/src/main/resources/db/migration/V001__initial_schema.sql`, edited in place until the first deploy. Do not describe columns elsewhere.
-- `deploy/`: `Dockerfile` (the app image), `chart/` (Helm on `portal-lib`, with its README), `tools/` (ops scripts and their image), `ci/` (checks), `local/` (values for the portal's k3d). `.github/`: CI, Dependabot, templates.
-- Agents in `.claude/agents/`.
+Backend: run the README checks; narrow a run with ./gradlew test --tests '*ModulesTests' from backend/.
+./gradlew check also runs scaleTest in a 128 MB heap; keep it separate from ordinary tests.
+Frontend commands are in frontend/package.json. Browser harness: frontend/e2e/README.md.
+Chart-specific checks are in deploy/ci; shared checks/versioning/image smoke belong to internal-ci.
+A change to shared security, generic errors or testkit belongs in shared-java-libs and is consumed through a version bump.
 
-## Rules that need several files to see
-
-- Docs and specs are in English. Update the spec before the code.
-- When the user approves a piece of code as ready to commit, clean it up and refactor it before the commit (dead code, unused dependencies and imports, simplify, names, comments), then rerun the build and tests. Only after approval.
-- One modular monolith (ADR-0010): Spring Modulith modules `identity`, `settings`, `geo`, `project`, `pin`, `sharing` under `com.javanix.pinmap`; the root package is the published API, `internal` is private; dependencies `sharing` to `pin` to `project`; `geo` depends on nothing. Projects are user-owned (`user_id`), pins, connections and share links are isolated through their project; every query is scoped, cross-user access is 404, each module has a two-user isolation test.
-- Identity is the portal IdP through OIDC (ADR-0011): `users.id` from the first sign-in, credential type `oidc`, server-side session in Postgres, CSRF cookie and header. No own auth, no own JWT. Public: geo, a shared project by token, `/info`; anonymous reads create no session. The login, session, security headers, problem handling, request size limit and SPA resources are not in this repository: they come from the shared libraries `com.javanix.portal:identity` and `com.javanix.portal:web` (test kit `com.javanix.portal:testkit`), pinned in `backend/gradle/libs.versions.toml` and resolved from `https://javanix-portal.github.io/shared-java-libs/maven` without a token. A fix to that code is made in `infrastructure/shared` and released there, then the pin is raised; what differs here is configuration (`portal.security.public-get`, `portal.security.csp.*`) and the one SPI `PortalAccounts` implemented by `AccountService`. The settings keys are `portal.auth.idp.*`, `portal.apps-url` and `portal.limits.max-body-bytes`.
-- Persistence is JPA with Flyway. No native queries and no `JdbcClient` in main code. The only hand-written geo formula (bounding box and haversine) lives in `geo.internal.nearby`, and nowhere else. The database uses the C locale: lower-case non-ASCII text with the ICU collation (`und-x-icu`), as the GeoNames loader does.
-- Maps are self-hosted. PMTiles, glyphs, sprites and GeoNames are loaded by chart Jobs with the tools image, never by Java: the app has no storage client. Never call OSM, Nominatim or other third-party map services at runtime. Tiles, glyphs and sprites are served by a small nginx with a PVC at `/tiles` of the Ingress (ADR-0012); Java is not in the tile data path. The Jobs are ordinary Jobs, not Helm hooks, so that a failing download cannot leave a release `failed`.
-- A project is a set of pins joined by connections (ADR-0005): a connection joins two different pins, has a transport mode and no direction, a pin has any number of connections, two pins have at most one, cycles are allowed; there is no parent, root or "next" pin. A pin with two or more connections cannot be deleted until it has at most one (409); deleting a pin with one connection deletes it. A pin carries its own place (name, optional country, coordinates), validated for lengths and ranges only; no external place id; for a spot without a city the user types the name and no country is stored. Every project has a colour; a project knows whether it is shared. Every new account gets the sample project "Spain trip".
-- Bounds: 200 projects per user, 500 pins and 1500 connections per project, request bodies of 1 MB (`portal.limits.max-body-bytes`; the other bounds are `pinmap.limits.*`); the public geo queries have a timeout; the city index export is built once per dataset version as a file.
-- Writes are idempotent: client-generated UUIDs, a create is a `PUT` to a URL with the id (ADR-0008), last write wins, no version fields; deletes of own pins and connections are idempotent. Offline-first (IndexedDB, outbox, PWA) is the next phase.
-- The map container is sized with `h-full w-full`, never `absolute inset-0`; the MapLibre worker is imported with `?url` and set with `setWorkerUrl` (see `docs/REVIEW_LESSONS.md`).
-- The portal's rules apply: secrets are mounted files (never env vars or values), management port 8081, one replica with `Recreate`, jlink and AOT image, JSON logs, memory limit 352 MiB on an 8 GB node shared with the other apps (accepted: image 139 MB, RSS 259 MB). Keep GraalVM native compatibility in mind, do not build native images.
-- Deployment is the Helm chart on `portal-lib` (`deploy/chart`), installed by the portal's scripts or by hand (`helm upgrade --install --wait --timeout 30m`, never `--wait-for-jobs`). No Docker Compose, no Argo CD. Everything an operator runs is a container or a Job. Base images are pinned by digest.
-- Never put a secret, a token or a local absolute path into the repository.
-
-## Stack
-
-Gradle (Kotlin DSL), Java 25, Spring Boot 4.2 with Spring Modulith, JPA, Flyway, Spring Session JDBC, OAuth2 client; React, Vite, TypeScript, Tailwind, TanStack Query, MapLibre GL and PMTiles, `@javanix-portal/widgets`; PostgreSQL (the portal's CloudNativePG); Helm on `portal-lib`, images and charts on GHCR.
+Shared Claude roles: [product agents](https://github.com/javanix-portal/infrastructure/blob/main/docs/agents.md).

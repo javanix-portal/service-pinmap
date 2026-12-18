@@ -1,10 +1,12 @@
-# Platform
+# Platform specification
 
-## Purpose
-
-How the application is built and structured, how it runs on the portal, how map data gets there, and what the repository must look like to be published. The behaviour of one capability is in that capability's spec (`identity`, `geo`, `pins`, `web`). Contract with the portal: `docs/infra-contract.md`.
-
-## Requirements
+Inherits [shared platform requirements v1](https://github.com/javanix-portal/infrastructure/blob/main/docs/contracts/application-platform-v1.md#verification)
+and the [application/platform contract v1](https://github.com/javanix-portal/infrastructure/blob/main/docs/contracts/application-platform-v1.md).
+These define build/AOT, deployment/secrets, management/probes, runtime portal configuration,
+schema management, local development and image/release requirements and scenarios.
+App parameters/exceptions: [infra-contract](../../../infra-contract.md).
+Existing implementation/deployment evidence remains in the portal-integration change; this consolidation
+makes no new deployment or test claims. App-specific requirements follow.
 
 ### Requirement: One modular monolith
 The application SHALL be one Gradle build (`backend/`) and one process, with Spring Modulith modules `identity`, `settings`, `geo`, `project`, `pin` and `sharing`, and SHALL use one DataSource, one Flyway instance and one database.
@@ -47,24 +49,6 @@ The system SHALL NOT call OpenStreetMap, Nominatim or any third-party tile servi
 #### Scenario: Map render
 - WHEN a user opens the map
 - THEN all tile, style and font requests go to this system's own storage or static files
-
-### Requirement: Deployment on the portal
-The Helm chart `deploy/chart` SHALL be built on the `portal-lib` library chart. Non-secret settings SHALL be rendered into a ConfigMap as Spring configuration, and secrets SHALL be mounted as files named after the Spring property and imported with `configtree:`, never env vars or values. The chart SHALL pin one replica.
-
-#### Scenario: More than one replica
-- WHEN the chart is rendered with `replicaCount: 2`
-- THEN the values schema rejects it
-
-#### Scenario: Secrets are files
-- WHEN the chart is rendered with the existing Secret names
-- THEN the secrets are mounted as files and no secret value appears in an env var, a values file or the ConfigMap
-
-### Requirement: Management port and probes
-The application SHALL serve the actuator on port 8081, container-only, with only the `health` probe groups and `prometheus` exposed, and SHALL log JSON (ECS) on stdout.
-
-#### Scenario: Probes
-- WHEN the pod runs
-- THEN readiness and liveness answer on 8081 and `/actuator/health` on 8080 is 404
 
 ### Requirement: Tiles served by a separate nginx
 The tile archive SHALL be served at `/tiles/world.pmtiles` by a small nginx Deployment that mounts a PVC read-only, reached through a path of the same Ingress host, with `Range` support and cache headers, and without compression of `.pmtiles`. Java SHALL NOT be in the tile data path.

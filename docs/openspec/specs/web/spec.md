@@ -7,7 +7,7 @@ The web app: a React single-page app inside the portal shell, for managing and v
 ## Requirements
 
 ### Requirement: Portal shell
-The app SHALL use the shared shell `@davydov-vyacheslav/widgets` (header, navigation, app switcher fed by `apps.json`, profile menu, language) and SHALL offer the languages en, ru and uk. The language of the user is stored in the settings and applies to system text only; names the user typed are never translated.
+The app SHALL use the shared shell `@javanix-portal/widgets` (header, navigation, app switcher fed by `apps.json`, profile menu, language) and SHALL offer the languages en, ru and uk. The language of the user is stored in the settings and applies to system text only; names the user typed are never translated.
 
 #### Scenario: Language
 - WHEN a user changes the language in settings

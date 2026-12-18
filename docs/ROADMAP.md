@@ -16,13 +16,12 @@ Four changes, archived in `docs/openspec/changes/archive/`:
 - `release-polish`: fixes after the backend, architecture and UI/UX reviews (limits, bounded export and search, race-safe creates, CSP, resilient Jobs, supply chain, repository hygiene, UI polish, the Shared badge).
 
 ## First deploy (next)
-The open items of `docs/TODO.md` ("Before the first push and the first deploy"): the first CI run, repository settings, the production values in the portal, a real install with the new Jobs, the memory read on the real node, freezing `V001`.
+Use the current [deployment verification checklist](TODO.md#deployment-verification): check current CI/package access, rehearse the import Jobs and recovery on k3d, verify production ingress/IdP/storage settings and measure memory on the target node. Initial publication is complete; production migration changes follow the shared lifecycle rules.
 
 ## Phase 2: offline-first PWA
 IndexedDB cache and outbox, service worker, installable app, offline city index and tile cache, sync status. The server side is ready (client UUIDs, idempotent `PUT` and `DELETE`, last write wins, the city index export with ETag).
 
 ## Later
-- Shared security library, identity layer and test kit for the three portal apps, widgets pieces, reusable CI (after the first deploy of skills; `infrastructure/TODO.md`).
 - One map with all projects at once, more than one connection between two pins, a keyboard path for the map, a dark map style.
 - Account linking, UI mockups in Figma or Penpot, rate limits at the Ingress, tile protection if logs call for it.
 - PostGIS if the data or the query load grows by orders of magnitude (ADR-0005).
