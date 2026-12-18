@@ -20,7 +20,7 @@ RUN --mount=type=cache,target=/root/.npm \
 ARG APP_VERSION=dev
 RUN VITE_APP_VERSION=$APP_VERSION npm run build
 
-FROM gradle:9.9.3-jdk25@sha256:eac075c62b05b8129307dace8bdfd5da4e7c9c87ef0fc896324ef1608bab8742 AS backend-build
+FROM gradle:9.9.4-jdk25@sha256:252142bf1c383d09281569bafad41e4cd4e5bb1e08f275fe3e735adb761e20e4 AS backend-build
 WORKDIR /src
 COPY backend/ backend/
 COPY api/ api/
