@@ -9,7 +9,7 @@ app-specific public paths/CSP/settings are in docs/infra-contract.md and the run
 ### Requirement: Account provisioning
 The application SHALL map a validated IdP sub to one app-owned user and an oidc credential. First login SHALL
 publish UserCreatedEvent once and create the sample project.
-Returning login SHALL use the same user and refresh profile metadata without reseeding. Disabled users SHALL not authenticate.
+Returning login SHALL use the same user without reseeding; the display name and avatar come from the current login session, not from stored data. Disabled users SHALL not authenticate.
 
 #### Scenario: First and returning login
 - WHEN the same validated sub signs in twice
@@ -53,7 +53,7 @@ A signed-in user SHALL be able to delete their account (`DELETE /api/v1/me`). It
 
 #### Scenario: Signing in again
 - WHEN the same person signs in again afterwards
-- THEN a new user is created and receives the sample project
+- THEN a fresh account with the same id (the IdP subject) is created and receives the sample project
 
 #### Scenario: Isolation
 - WHEN user A deletes their account

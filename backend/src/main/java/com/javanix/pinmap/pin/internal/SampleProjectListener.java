@@ -5,7 +5,7 @@ import com.javanix.pinmap.api.model.PinInput;
 import com.javanix.pinmap.api.model.ProjectColor;
 import com.javanix.pinmap.api.model.Place;
 import com.javanix.pinmap.api.model.TransportMode;
-import com.javanix.pinmap.identity.UserCreatedEvent;
+import com.javanix.portal.identity.UserCreatedEvent;
 import com.javanix.pinmap.pin.PinService;
 import com.javanix.pinmap.project.ProjectService;
 import java.util.UUID;

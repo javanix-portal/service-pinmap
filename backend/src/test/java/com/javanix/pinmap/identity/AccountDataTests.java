@@ -6,8 +6,7 @@ import static com.javanix.pinmap.testkit.Trips.connect;
 import static com.javanix.pinmap.testkit.Trips.pin;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.javanix.pinmap.identity.internal.AccountService;
-import com.javanix.pinmap.identity.internal.persistence.CredentialRepository;
+import com.javanix.portal.identity.PortalAccountManager;
 import com.javanix.pinmap.identity.internal.persistence.UserRepository;
 import com.javanix.pinmap.settings.internal.UserSettingsRepository;
 import com.javanix.portal.testkit.Api;
@@ -29,18 +28,17 @@ class AccountDataTests {
     @Autowired TestUsers users;
     @Autowired EntityManager entityManager;
     @Autowired UserRepository userRepository;
-    @Autowired CredentialRepository credentials;
     @Autowired UserSettingsRepository settings;
     @Autowired FindByIndexNameSessionRepository<?> sessionsByUser;
     @Autowired JdbcTemplate jdbc;
-    @Autowired AccountService accounts;
+    @Autowired PortalAccountManager accounts;
 
     @Test
     void deleteRemovesEveryUserRowAndEverySessionOfThatUserOnly() {
         var f = users.two();
         var otherDevice = users.sessionFor(f.a().id());
         // not vacuous: the zero-rows assertion below runs over these tables, and they have rows to lose
-        assertThat(tablesWithUserId()).contains("CredentialEntity", "UserSettingsEntity");
+        assertThat(tablesWithUserId()).contains("UserSettingsEntity");
 
         api.as(f.a()).delete("/api/v1/me").expect(204);
 
@@ -53,7 +51,6 @@ class AccountDataTests {
         api.as(f.a()).get("/api/v1/me").expect(401);
         api.as(otherDevice).get("/api/v1/me").expect(401);
 
-        assertThat(credentials.findByUserId(f.b().id())).hasSize(1);
         assertThat(settings.findById(f.b().id())).isPresent();
         api.as(f.b()).get("/api/v1/me").expect(200);
     }
@@ -69,14 +66,13 @@ class AccountDataTests {
         var otherDevice = users.sessionFor(f.a().id());
         // the subject the IdP sends is the external id of the oidc credential, which is not the local user id in production;
         // the test users use the id as the subject
-        var subjectA = credentials.findByUserId(f.a().id()).getFirst().getExternalId();
+        var subjectA = f.a().id().toString();
 
         accounts.erase(subjectA);
         accounts.erase(subjectA);
         accounts.erase("never-signed-in-here");
 
         assertThat(userRepository.existsById(f.a().id())).isFalse();
-        assertThat(credentials.findByUserId(f.a().id())).isEmpty();
         assertThat(sessionsByUser.findByPrincipalName(f.a().id().toString())).isEmpty();
         api.as(f.a()).get("/api/v1/me").expect(401);
         api.as(otherDevice).get("/api/v1/me").expect(401);
@@ -87,7 +83,6 @@ class AccountDataTests {
 
         // user B is untouched
         assertThat(userRepository.existsById(f.b().id())).isTrue();
-        assertThat(credentials.findByUserId(f.b().id())).hasSize(1);
         assertThat(settings.findById(f.b().id())).isPresent();
         api.as(f.b()).get("/api/v1/me").expect(200);
         api.as(f.b()).get("/api/v1/projects/" + projectB).expect(200);

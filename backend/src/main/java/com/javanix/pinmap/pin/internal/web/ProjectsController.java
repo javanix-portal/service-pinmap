@@ -7,7 +7,7 @@ import com.javanix.pinmap.api.model.ProjectInput;
 import com.javanix.pinmap.api.model.ProjectWithPins;
 import com.javanix.pinmap.api.model.Role;
 import com.javanix.pinmap.common.ConflictRetry;
-import com.javanix.pinmap.identity.CurrentUserProvider;
+import com.javanix.portal.identity.CurrentUserProvider;
 import com.javanix.pinmap.pin.PinService;
 import com.javanix.pinmap.pin.ProjectViews;
 import com.javanix.pinmap.project.ProjectService;

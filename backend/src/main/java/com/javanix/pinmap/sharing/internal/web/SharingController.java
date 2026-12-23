@@ -8,7 +8,7 @@ import com.javanix.pinmap.api.model.Role;
 import com.javanix.pinmap.api.model.ShareLink;
 import com.javanix.portal.web.ApiMapping;
 import com.javanix.pinmap.common.ConflictRetry;
-import com.javanix.pinmap.identity.CurrentUserProvider;
+import com.javanix.portal.identity.CurrentUserProvider;
 import com.javanix.pinmap.pin.PinService;
 import com.javanix.pinmap.pin.ProjectViews;
 import com.javanix.pinmap.sharing.internal.ShareLinkEntity;

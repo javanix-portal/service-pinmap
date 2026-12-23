@@ -2,7 +2,8 @@ package com.javanix.pinmap.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.javanix.pinmap.identity.internal.persistence.CredentialRepository;
+import com.javanix.pinmap.identity.internal.persistence.UserRepository;
+import com.javanix.portal.identity.UserCreatedEvent;
 import com.javanix.portal.testkit.Api;
 import com.javanix.portal.testkit.Api.Res;
 import com.javanix.pinmap.testkit.IntegrationTest;
@@ -45,8 +46,8 @@ class OidcLoginTests {
     @Autowired Api api;
     @Autowired MockMvc mvc;
     @Autowired TestUsers users;
+    @Autowired UserRepository userRepository;
     @Autowired SessionRepository<?> sessions;
-    @Autowired CredentialRepository credentials;
     @Autowired OidcStub idp;
     @Autowired ApplicationEvents events;
 
@@ -61,7 +62,7 @@ class OidcLoginTests {
     }
 
     @Test
-    void firstLoginCreatesUserAndCredentialAndAFreshSession() {
+    void firstLoginUsesIdpSubjectAndCreatesAFreshSession() {
         var sub = newSub();
         var started = start();
         idp.issueCode("c1", started.location(), c -> c.subject(sub));
@@ -74,12 +75,12 @@ class OidcLoginTests {
         var me = api.withCookie(fresh).get("/api/v1/me").expect(200);
         assertThat(me.<String>json("$.displayName")).isEqualTo("Octo Cat");
         assertThat(me.<String>json("$.avatarUrl")).isEqualTo("https://a/x.png");
-        var credential = credentials.findByTypeAndExternalId("oidc", sub).orElseThrow();
-        assertThat(credential.getUserId().toString()).isEqualTo(me.<String>json("$.id"));
+        assertThat(me.<String>json("$.id")).isEqualTo(sub);
+        assertThat(userRepository.existsById(UUID.fromString(sub))).isTrue();
     }
 
     @Test
-    void newSubCreatesOneUserAndPublishesTheEventOnceSecondLoginReusesIt() {
+    void newSubCreatesOneLocalRowAndPublishesTheEventOnceSecondLoginReusesIt() {
         var sub = newSub();
         var first = login(sub, c -> { }).expect(302).cookie("SESSION");
         var firstId = api.withCookie(first).get("/api/v1/me").expect(200).<String>json("$.id");
@@ -89,22 +90,20 @@ class OidcLoginTests {
         assertThat(secondId).isEqualTo(firstId);
         assertThat(events.stream(UserCreatedEvent.class).filter(e -> e.userId().toString().equals(firstId)))
                 .hasSize(1);
-        assertThat(credentials.findByUserId(UUID.fromString(firstId))).hasSize(1);
+        assertThat(userRepository.existsById(UUID.fromString(firstId))).isTrue();
     }
 
     @Test
-    void renamedProfileUpdatesTheCredentialMetadataOnly() {
+    void renamedProfileIsTakenFromTheCurrentLoginSession() {
         var sub = newSub();
         login(sub, c -> c.claim("preferred_username", "old").claim("name", "Old").claim("picture", "https://a/1.png"))
                 .expect(302);
-        var userId = credentials.findByTypeAndExternalId("oidc", sub).orElseThrow().getUserId();
-        login(sub, c -> c.claim("preferred_username", "new").claim("name", "New").claim("picture", "https://a/2.png"))
-                .expect(302);
-
-        var credential = credentials.findByTypeAndExternalId("oidc", sub).orElseThrow();
-        assertThat(credential.getUserId()).isEqualTo(userId);
-        assertThat(credential.login() + "|" + credential.name() + "|" + credential.avatarUrl())
-                .isEqualTo("new|New|https://a/2.png");
+        var fresh = login(sub, c -> c.claim("preferred_username", "new").claim("name", "New").claim("picture", "https://a/2.png"))
+                .expect(302).cookie("SESSION");
+        var me = api.withCookie(fresh).get("/api/v1/me").expect(200);
+        assertThat(me.<String>json("$.id")).isEqualTo(sub);
+        assertThat(me.<String>json("$.displayName")).isEqualTo("New");
+        assertThat(me.<String>json("$.avatarUrl")).isEqualTo("https://a/2.png");
     }
 
     @Test
@@ -122,7 +121,7 @@ class OidcLoginTests {
         var started = start();
         assertThat(maxInactive(started.session())).isEqualTo(600);
 
-        idp.issueCode("c2", started.location());
+        idp.issueCode("c2", started.location(), c -> c.subject(newSub()));
         var done = callback(started, "code=c2&state=" + started.state()).expect(302);
 
         assertThat(maxInactive(done.cookie("SESSION"))).isEqualTo(30 * 24 * 3600);
@@ -135,14 +134,14 @@ class OidcLoginTests {
         var sub = newSub();
 
         assertFailed(login(sub, c -> { }));
-        assertThat(credentials.findByTypeAndExternalId("oidc", sub)).isEmpty();
+        assertThat(userRepository.existsById(UUID.fromString(sub))).isFalse();
     }
 
     @Test
     void disabledAccountFails() {
         var sub = newSub();
         login(sub, c -> { }).expect(302);
-        var userId = credentials.findByTypeAndExternalId("oidc", sub).orElseThrow().getUserId();
+        var userId = UUID.fromString(sub);
         users.setDisabled(userId, true);
 
         assertFailed(login(sub, c -> { }));
@@ -174,7 +173,6 @@ class OidcLoginTests {
             assertThat(String.valueOf(session.<Object>getAttribute(name))).as(name)
                     .doesNotContain(OidcStub.ACCESS_TOKEN);
         }
-        assertThat(credentials.findAll()).noneMatch(c -> String.valueOf(c.getData()).contains("eyJ"));
     }
 
     @Test
@@ -270,7 +268,7 @@ class OidcLoginTests {
     }
 
     private static String newSub() {
-        return "sub-" + UUID.randomUUID();
+        return UUID.randomUUID().toString();
     }
 
     // a failed login may expire the pre-auth cookie, but must never set a live one

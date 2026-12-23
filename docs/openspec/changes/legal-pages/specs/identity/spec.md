@@ -19,7 +19,7 @@ The geo endpoints, the read of a shared project by token, `GET /api/v1/info` and
 - THEN the response has an empty URL and the SPA shows no switcher and no portal links
 
 ### Requirement: Delete my account
-A signed-in user SHALL be able to delete their account in this app (`DELETE /api/v1/me`). It SHALL remove the user, their credentials, settings, projects, pins, share links and sessions, and SHALL leave nothing of theirs in this app behind. Other users' data SHALL NOT change. A share link of a deleted project stops working. The web flow "Account deletion is portal-wide" no longer calls this endpoint; the endpoint stays as the API for deleting the data of this app alone.
+A signed-in user SHALL be able to delete their account in this app (`DELETE /api/v1/me`). It SHALL remove the local owner row, settings, projects, pins, share links and sessions, and SHALL leave nothing of theirs in this app behind. Other users' data SHALL NOT change. A share link of a deleted project stops working. The web flow "Account deletion is portal-wide" no longer calls this endpoint; the endpoint stays as the API for deleting the data of this app alone.
 
 #### Scenario: Delete
 - WHEN a user deletes their account
@@ -36,7 +36,7 @@ A signed-in user SHALL be able to delete their account in this app (`DELETE /api
 ## ADDED Requirements
 
 ### Requirement: Erasure ordered by the identity service
-The app SHALL implement the shared library's `AccountErasure` hook, which the library calls when the identity service's back-channel logout token carries the event `urn:javanix-portal:event:account-deleted`. `erase(sub)` SHALL remove the account whose `oidc` credential has `external_id` equal to `sub` exactly as "Delete my account" does (user, credentials, settings, projects, pins, connections, share links and every session), in one transaction. It SHALL be idempotent: an unknown `sub` is a success that changes nothing. A failure SHALL propagate, so that the library answers 5xx and the identity service retries. Other users' data SHALL NOT change.
+The app SHALL implement the shared library's `AccountErasure` hook, which the library calls when the identity service's back-channel logout token carries the event `urn:javanix-portal:event:account-deleted`. `erase(sub)` SHALL parse the portal IdP's UUID subject and remove the matching local owner row exactly as "Delete my account" does (user, settings, projects, pins, connections, share links and every session), in one transaction. It SHALL be idempotent: an unknown `sub` is a success that changes nothing. A failure SHALL propagate, so that the library answers 5xx and the identity service retries. Other users' data SHALL NOT change.
 
 #### Scenario: Erase
 - WHEN the identity service reports the deletion of the subject of user A

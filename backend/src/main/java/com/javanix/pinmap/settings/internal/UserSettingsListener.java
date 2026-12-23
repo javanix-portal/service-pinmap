@@ -1,6 +1,6 @@
 package com.javanix.pinmap.settings.internal;
 
-import com.javanix.pinmap.identity.UserCreatedEvent;
+import com.javanix.portal.identity.UserCreatedEvent;
 import java.time.Clock;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.Ordered;

@@ -4,7 +4,7 @@ import com.javanix.pinmap.api.PinsApi;
 import com.javanix.pinmap.api.model.Pin;
 import com.javanix.pinmap.api.model.PinInput;
 import com.javanix.pinmap.common.ConflictRetry;
-import com.javanix.pinmap.identity.CurrentUserProvider;
+import com.javanix.portal.identity.CurrentUserProvider;
 import com.javanix.pinmap.pin.PinService;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
